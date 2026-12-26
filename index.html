@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Kachelofen Blockspiel</title>
+<meta name="claude:search" content="Kachelofen is a German-language falling-block puzzle game. The player turns and drops glazed tiles into the firebox of a tiled stove, fills rows to burn them away, sets off ember tiles and uses a heat blast to close gaps. A cobalt blue stove stands in a terracotta room with a black cat on top. Keyboard, touch buttons and swipes work. Other names: block puzzle, Blockspiel, Fallblock-Puzzle, arcade game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#9a3423;--deep:#74230f;--cream:#fff1d6;--honey:#ffc04a;--cobalt:#1d3f96;--night:#122a68;--soot:#1c1210;--wood:#4a2415;--c:28px;--cat:2.4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--wall) 0 88%,#3a1a0e 88% 88.6%,var(--wood) 88.6%);color:var(--cream);font:500 17px/1.4 "Alegreya Sans","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+main{height:100%;max-width:1160px;margin:auto;padding:14px 20px 10px;display:grid;gap:0 clamp(14px,3vw,44px);grid-template:"info stove side" minmax(0,1fr) "pad pad pad" auto/minmax(0,1fr) auto minmax(0,1fr)}
+h1{font:700 clamp(32px,4.6vw,52px)/1 "Grenze Gotisch","Alegreya Sans",serif;margin:0 0 14px}
+button{font:inherit;font-weight:800;color:var(--cream);background:var(--deep);border:0;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff30,0 3px 0 #4c1508;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff30,0 1px 0 #4c1508}
+button:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+button svg{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#info{grid-area:info;display:flex;flex-direction:column;align-items:flex-end;text-align:right;padding-top:2vh}
+dl{margin:0;display:grid;gap:8px}
+dt{font-size:16px;line-height:1.1}
+dd{margin:0;font-weight:800;font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}
+.big dd{font-size:clamp(34px,5vw,54px)}
+.tools{display:flex;gap:8px;margin-top:16px}
+.win{margin-top:auto;margin-bottom:15vh;width:min(100%,210px);flex:0 1 230px;min-height:0}
+.win svg{width:100%;height:100%;display:block}
+#stove{grid-area:stove;display:flex;align-items:flex-end;justify-content:center;height:100%}
+.oven{position:relative;width:calc(var(--c)*12);display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--c)*var(--cat))}
+.pipe{position:absolute;right:calc(var(--c)*1.6);top:-60vh;height:calc(60vh + var(--c)*var(--cat));width:calc(var(--c)*1.5);background:linear-gradient(90deg,#2a2426,#6b6266 30%,#352d30 75%,#1e191b)}
+#cat{position:absolute;left:calc(var(--c)*.7);top:calc(var(--c)*(var(--cat) - 2.75));width:calc(var(--c)*6.4);height:calc(var(--c)*3.6);z-index:2;pointer-events:none;overflow:visible}
+#cat .open,#cat .wow{display:none}
+#cat.awake .shut,#cat.alarm .shut{display:none}#cat.awake .open,#cat.alarm .open{display:block}#cat.alarm .wow{display:block}
+.crown{width:100%;height:calc(var(--c)*.9);background:linear-gradient(#4b74d6,#2a51b4 35%,var(--cobalt) 60%,var(--night));border-radius:calc(var(--c)*.35) calc(var(--c)*.35) 3px 3px}
+.body{--t:calc(var(--c)*1.1);--k:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%230e2256' d='M0 0h40v40H0z'/%3E%3Crect x='1' y='1' width='38' height='38' rx='3' fill='%232449a8'/%3E%3Cpath d='M2 38V4q0-2 2-2h34' fill='none' stroke='%236f95ec' stroke-width='1.6'/%3E%3Cg fill='%23fff1d6'%3E%3Cpath d='M20 7q5 6 0 12q-5-6 0-12zM20 33q5-6 0-12q-5 6 0 12zM7 20q6-5 12 0q-6 5-12 0zM33 20q-6-5-12 0q6 5 12 0z'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.4' fill='%23ffc04a'/%3E%3C/svg%3E");background:var(--k) 0 0/var(--t) var(--t) repeat-y,var(--k) 100% 0/var(--t) var(--t) repeat-y,var(--night);padding:calc(var(--c)*.4) var(--t)}
+.box{position:relative;width:calc(var(--c)*9);height:calc(var(--c)*16);background:var(--soot);box-shadow:0 0 0 calc(var(--c)*.14) #0c1c4b,0 0 0 calc(var(--c)*.22) #c9973f;touch-action:none}
+#board{display:block;width:100%;height:100%}
+.base{width:100%;height:calc(var(--c)*1.6);background:linear-gradient(#3a63c6,var(--cobalt) 18%,var(--night));display:flex;justify-content:center;align-items:center;gap:calc(var(--c)*.4);border-radius:3px}
+.base i{width:calc(var(--c)*1.15);height:calc(var(--c)*1.1);border-radius:50% 50% 4px 4px/60% 60% 4px 4px;background:var(--soot);box-shadow:0 0 0 2px #c9973f;display:grid;place-items:end center;overflow:hidden}
+.base i svg{width:80%;height:88%;transform:translateY(100%);transition:transform .35s}
+.base i.on svg{transform:none}
+.feet{width:86%;height:calc(var(--c)*.55);display:flex;justify-content:space-between}
+.feet b{width:calc(var(--c)*1.5);background:var(--night);border-radius:0 0 50% 50%/0 0 90% 90%}
+#ov{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;text-align:center;padding:12px;background:#1c1210d9}
+#ov[hidden]{display:none}
+#ov h2{font:700 calc(var(--c)*1.25)/1 "Grenze Gotisch","Alegreya Sans",serif;margin:0}
+#ov p{margin:0;font-size:clamp(14px,calc(var(--c)*.58),18px);line-height:1.3}
+#go{background:var(--honey);color:#3a1a0e;box-shadow:0 3px 0 #b0741a;padding-inline:22px}
+#side{grid-area:side;padding-top:2vh;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.shelf{width:min(100%,190px)}
+.shelf canvas{display:block;width:100%;aspect-ratio:8/3.6}
+.shelf hr{margin:0;border:0;height:12px;border-radius:3px;background:linear-gradient(#a05a30,#6d3417);box-shadow:0 5px 0 -1px #4c1508}
+#blast{width:min(100%,190px)}
+#blast.hot,.pad .hot{background:var(--honey);color:#3a1a0e;box-shadow:0 3px 0 #b0741a}
+#keys{margin:0;padding:0;list-style:none;font-size:16px;display:grid;gap:5px}
+kbd{font:inherit;font-weight:800;color:var(--honey)}
+.pad{grid-area:pad;display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:10px;max-width:520px;width:100%;margin:auto}
+.pad button{padding:4px;min-height:48px;font-size:15px;line-height:1.1}
+@media(pointer:coarse){.pad{display:grid}#keys{display:none}}
+@media(max-height:620px){.win{display:none}}
+@media(max-width:639px){
+:root{--cat:1.9}
+main{padding:8px 12px;grid-template:"info side" auto "stove stove" minmax(0,1fr) "pad pad" auto/minmax(0,1fr) 104px;gap:4px 10px}
+.pad{display:grid}#keys,.win,#blast,.shelf p,.lo,.pipe{display:none}
+#info{flex-direction:row;align-items:center;justify-content:space-between;text-align:left;padding:0;gap:8px}
+h1{display:none}dl{display:flex;gap:14px;align-items:end}dt{font-size:14px}dd,.big dd{font-size:22px}
+.tools{margin:0;gap:6px}.tools button{padding:6px;width:44px}
+#side{padding:0}.shelf hr{height:7px}}
+.shelf p{margin:0 0 4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<section id="info">
+<h1>Kachelofen</h1>
+<dl><div class="big"><dt>Punkte</dt><dd id="sc">0</dd></div><div><dt>Reihen</dt><dd id="ro">0</dd></div><div><dt>Stufe</dt><dd id="lv">1</dd></div><div class="lo"><dt>Bestwert</dt><dd id="be">0</dd></div></dl>
+<div class="tools"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="mute" aria-label="Ton an oder aus" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mu" d="M17 9q2 3 0 6M20 6q4 6 0 12"/></svg></button></div>
+<div class="win" aria-hidden="true"><svg viewBox="0 0 200 220"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#15245c"/><stop offset="1" stop-color="#5f6fb5"/></linearGradient><clipPath id="wc"><path d="M22 200V70q0-54 78-54t78 54v130z"/></clipPath></defs>
+<path d="M10 206V70Q10 4 100 4t90 66v136z" fill="#5a2a16"/><g clip-path="url(#wc)"><path fill="url(#sky)" d="M0 0h200v210H0z"/><circle cx="138" cy="62" r="17" fill="#fff1d6"/><path d="M0 150q50-40 100-12t100-14v90H0z" fill="#8f9cd2"/><path d="M42 172l20-52 20 52zM46 150l16-44 16 44z" fill="#22356f"/><path d="M52 134l10-28 10 28q-10-6-20 0z" fill="#e9edff"/><path d="M0 178q60-24 110-6t90-8v50H0z" fill="#e9edff"/><path d="M118 150h40v26h-40z" fill="#6d3417"/><path d="M111 152l27-22 27 22z" fill="#e9edff"/><path d="M131 158h12v11h-12z" fill="#ffc04a"/><g fill="#fff" id="snow"></g></g>
+<path d="M100 14v188M20 104h160" stroke="#5a2a16" stroke-width="8"/><path d="M0 200h200v14H0z" fill="#8a4a26"/></svg></div>
+</section>
+<section id="stove"><div class="oven"><div class="pipe"></div>
+<svg id="cat" viewBox="0 0 180 101" aria-hidden="true"><path d="M150 74q18 2 15 15q-2 10-12 9" fill="none" stroke="#211823" stroke-width="11" stroke-linecap="round"/><path d="M24 78Q26 34 84 32q74-2 78 46z" fill="#2d2130"/><path d="M84 32q74-2 78 46h-22q0-40-56-46z" fill="#463449"/><path d="M52 78q4-12 26-12t24 12z" fill="#211823"/><path d="M14 50L15 18l18 13h16L67 18l1 32q0 25-27 25T14 50z" fill="#2d2130"/><path d="M19 27l9 7-8 6zM63 27l-9 7 8 6z" fill="#c76a62"/><g class="shut" fill="none" stroke="#ffc04a" stroke-width="2.6" stroke-linecap="round"><path d="M23 50q5 5 10 0M49 50q5 5 10 0"/></g><g class="open"><circle cx="28" cy="49" r="6.5" fill="#ffc04a"/><circle cx="54" cy="49" r="6.5" fill="#ffc04a"/><path d="M28 44v10M54 44v10" stroke="#211823" stroke-width="3" stroke-linecap="round"/></g><path d="M37 58h8l-4 4z" fill="#c76a62"/><path d="M12 56l-12-3M12 61l-12 2M70 56l12-3M70 61l12 2" stroke="#fff1d6" stroke-width="1.3"/><ellipse class="wow" cx="41" cy="67" rx="4" ry="5" fill="#c76a62"/></svg>
+<div class="crown"></div><div class="body"><div class="box" id="box"><canvas id="board" role="img" aria-label="Spielfeld, 9 Spalten mal 16 Reihen"></canvas>
+<div id="ov" role="status"><h2 id="oh">Einheizen!</h2><p id="ot">Fülle ganze Reihen mit Kacheln, dann verglühen sie. Glutkacheln reißen ihre Nachbarn mit.</p><button id="go">Spiel starten</button><button id="again" hidden>Neues Spiel</button></div></div></div>
+<div class="base" id="vents" role="img" aria-label="Hitze"></div><div class="feet"><b></b><b></b></div></div></section>
+<section id="side"><div class="shelf"><p>Als Nächstes</p><canvas id="next" role="img" aria-label="Die nächsten zwei Teile"></canvas><hr></div>
+<button id="blast" data-a="blast">Glutstoß</button>
+<ul id="keys"><li><kbd>← →</kbd> schieben</li><li><kbd>↑</kbd> oder <kbd>X</kbd> drehen</li><li><kbd>Y</kbd> zurückdrehen</li><li><kbd>↓</kbd> schneller</li><li><kbd>Leertaste</kbd> fallen lassen</li><li><kbd>C</kbd> mit nächstem tauschen</li><li><kbd>E</kbd> Glutstoß: 6 Flammen schließen alle Lücken</li><li><kbd>P</kbd> Pause</li></ul></section>
+<nav class="pad" aria-label="Steuerung"><button data-a="left" aria-label="Nach links"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button data-a="right" aria-label="Nach rechts"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button data-a="down" aria-label="Schneller nach unten"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button data-a="rot" aria-label="Drehen"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg></button><button data-a="swap">Tauschen</button><button data-a="blast" id="blast2" style="grid-column:span 2">Glutstoß</button><button data-a="drop">Fallen</button></nav>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),W=9,H=16,FULL=6;
+// Eigener Formensatz aus 2, 3 und 5 Kacheln. from = ab welcher Stufe, n = Kantenlänge der Drehbox
+const S=[
+ {m:'XX/..',col:['#f4e3c0','#c7a873','#fffaf0'],ink:'#1d3f96'},
+ {m:'.../XXX/...',col:['#1fa3a0','#0d6668','#7fe0d6'],ink:'#fff1d6'},
+ {m:'X./XX',col:['#e8a12c','#a5650f','#ffdc8c'],ink:'#74230f'},
+ {m:'XX./XX./X..',col:['#d14a3a','#8a2219','#ff9c86'],ink:'#fff1d6'},
+ {m:'X.X/XXX/...',col:['#3f6fd8','#1f3f94','#9dbcff'],ink:'#fff1d6'},
+ {m:'X../X../XXX',col:['#9a5bb0','#5c2f70','#d9a6ea'],ink:'#ffdc8c'},
+ {m:'X../XX./.XX',col:['#e58aa0','#a64a64','#ffd0da'],ink:'#74230f',from:3},
+ {m:'.X./XXX/.X.',col:['#8a9a3c','#55611c','#d3e07e'],ink:'#fff1d6',from:4}
+].map(s=>{const r=s.m.split('/');s.n=r.length;s.c=[];r.forEach((l,y)=>[...l].forEach((ch,x)=>ch==='X'&&s.c.push([x,y])));return s});
+const BAG=[0,1,1,2,2,2,3,4,5,6,7];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('kachelofen.'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('kachelofen.'+k,JSON.stringify(v))}catch{}};
+let best=+load('best',0)||0,mute=!!load('mute',false);
+let g,c=28,dpr=1,sprites=[],parts=[],burn=null,held={},ac=null,catT=0;
+
+const empty=()=>Array.from({length:H},()=>Array(W).fill(0));
+const level=()=>1+Math.floor(g.rows/8);
+const speed=()=>Math.max(85,850*.86**(level()-1));
+function draw1(){
+  if(!g.bag.length){g.bag=BAG.filter(k=>(S[k].from||1)<=level());for(let i=g.bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[g.bag[i],g.bag[j]]=[g.bag[j],g.bag[i]]}}
+  const k=g.bag.pop(),s=S[k];
+  return{k,n:s.n,c:s.c.map(a=>[...a]),e:Math.random()<.16?Math.random()*s.c.length|0:-1,x:0,y:0};
+}
+function fresh(){g={grid:empty(),bag:[],next:[],p:null,rows:0,score:0,heat:0,swapped:false,phase:'play',fall:0,lock:0,moves:0};g.next=[draw1(),draw1()];spawn()}
+const fits=(p,dx=0,dy=0,cs=p.c)=>cs.every(([x,y])=>{x+=p.x+dx;y+=p.y+dy;return x>=0&&x<W&&y<H&&(y<0||!g.grid[y][x])});
+function place(p){p.c=S[p.k].c.map(a=>[...a]);p.x=(W-p.n)>>1;p.y=-Math.min(...p.c.map(a=>a[1]));g.p=p;g.fall=g.lock=g.moves=0;if(!fits(p))over()}
+function spawn(){g.swapped=false;g.next.push(draw1());place(g.next.shift());ui()}
+function touch(){if(g.lock&&g.moves<14){g.lock=0;g.moves++}}
+function move(d){if(fits(g.p,d)){g.p.x+=d;touch();snd(210,.03,.05);return true}return false}
+function rot(d){const p=g.p,q=p.c.map(([x,y])=>d>0?[p.n-1-y,x]:[y,p.n-1-x]);
+  for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,-1],[1,-1],[-1,-1],[2,0],[-2,0]])if(fits(p,dx,dy,q)){p.c=q;p.x+=dx;p.y+=dy;touch();snd(330,.04,.06);return}}
+function swap(){if(g.swapped)return;const p=g.p;g.swapped=true;const q=g.next[0];g.next[0]=p;p.c=S[p.k].c.map(a=>[...a]);place(q);snd(260,.06,.07);ui()}
+function drop(){let d=0;while(fits(g.p,0,1)){g.p.y++;d++}g.score+=d;fix()}
+function fix(){const p=g.p;let out=false;p.c.forEach(([x,y],i)=>{const Y=y+p.y;if(Y<0)out=true;else g.grid[Y][x+p.x]=p.k+1+(i===p.e?16:0)});g.p=null;snd(110,.09,.16);if(out)return over();if(!resolve(1))spawn()}
+// Volle Reihen verglühen; Glutkacheln darin nehmen ihre acht Nachbarn mit (auch als Kette).
+function resolve(mult,byBlast){
+  const rows=g.grid.flatMap((r,y)=>r.every(Boolean)?[y]:[]);if(!rows.length)return false;
+  const set=new Set(),todo=[];const add=(x,y)=>{const i=y*W+x;if(x<0||y<0||x>=W||y>=H||set.has(i)||!g.grid[y][x])return;set.add(i);if(g.grid[y][x]&16)todo.push([x,y])};
+  rows.forEach(y=>{for(let x=0;x<W;x++)add(x,y)});
+  while(todo.length){const[x,y]=todo.pop();for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)add(x+a,y+b)}
+  const n=rows.length;g.rows+=n;g.score+=(40*n*(n+1)+15*(set.size-n*W))*level()*mult;
+  if(!byBlast)g.heat=Math.min(FULL,g.heat+n);
+  burn={set,rows,t:0};g.phase='burn';sparks(set);
+  [0,1,2].slice(0,Math.min(3,n+1)).forEach(i=>snd(392*1.26**i,.22,.1,i*.07,'sine'));catT=1600;ui();return true}
+function burned(){burn.set.forEach(i=>g.grid[i/W|0][i%W]=0);const r=new Set(burn.rows),keep=g.grid.filter((_,y)=>!r.has(y));while(keep.length<H)keep.unshift(Array(W).fill(0));g.grid=keep;burn=null;g.phase='play';lift();if(!g.p)spawn()}
+function lift(){if(g.p)while(!fits(g.p))g.p.y--}
+function blast(){if(g.heat<FULL)return;g.heat=0;
+  for(let x=0;x<W;x++){const col=g.grid.map(r=>r[x]).filter(Boolean);for(let y=H-1;y>=0;y--)g.grid[y][x]=col.pop()||0}
+  lift();snd(70,.5,.25,0,'sawtooth');catT=1600;if(!resolve(2,true))ui()}
+function over(){g.phase='over';g.p=null;if(g.score>best){best=g.score;save('best',best)}snd(196,.25,.12);snd(147,.5,.12,.2);
+  show('Ofen voll',`${fmt(g.score)} Punkte mit ${g.rows} ${g.rows===1?'Reihe':'Reihen'}. Bestwert: ${fmt(best)}.`,'Noch einmal');ui()}
+
+const fmt=n=>n.toLocaleString('de-DE');
+function show(h,t,b,again){$('oh').textContent=h;$('ot').textContent=t;$('go').textContent=b;$('again').hidden=!again;$('ov').hidden=false}
+function pause(){if(g.phase!=='play'&&g.phase!=='burn')return;g.was=g.phase;g.phase='pause';held={};show('Pause','Die Glut hält sich so lange.','Weiterspielen',true)}
+function go(){if(g.phase==='pause')g.phase=g.was==='burn'&&burn?'burn':'play';else{burn=null;parts=[];fresh()}$('ov').hidden=true;document.activeElement?.blur();ui()}
+function ui(){$('sc').textContent=fmt(g.score);$('ro').textContent=g.rows;$('lv').textContent=level();$('be').textContent=fmt(Math.max(best,g.score));
+  [...$('vents').children].forEach((v,i)=>v.classList.toggle('on',i<g.heat));$('vents').setAttribute('aria-label',`Hitze ${g.heat} von ${FULL}`);
+  const hot=g.heat>=FULL;for(const b of[$('blast'),$('blast2')]){b.classList.toggle('hot',hot);b.textContent=hot?'Glutstoß bereit':`Glutstoß ${g.heat}/${FULL}`}
+  drawNext();keep()}
+
+function snd(f,d,v,at=0,type='triangle'){if(mute||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.7,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
+function wake(){if(!ac)try{ac=new AudioContext()}catch{}ac?.state==='suspended'&&ac.resume().catch(()=>{})}
+function setMute(m){mute=m;save('mute',m);$('mute').setAttribute('aria-pressed',m);$('mu').setAttribute('d',m?'M17 9l5 6M22 9l-5 6':'M17 9q2 3 0 6M20 6q4 6 0 12')}
+
+// Kacheln einmal je Größe vorzeichnen
+function sprite(k,s){const cv=document.createElement('canvas');cv.width=cv.height=s;const x=cv.getContext('2d'),[a,b,l]=S[k].col,u=s/20;x.scale(u,u);
+  x.fillStyle=b;x.beginPath();x.roundRect(.5,.5,19,19,2.6);x.fill();
+  const gr=x.createLinearGradient(0,0,20,20);gr.addColorStop(0,l);gr.addColorStop(.35,a);gr.addColorStop(1,a);x.fillStyle=gr;x.beginPath();x.roundRect(.5,.5,17.6,17.6,2.6);x.fill();
+  x.fillStyle=x.strokeStyle=S[k].ink;x.lineWidth=1.7;x.lineCap='round';x.translate(9.4,9.4);
+  const ring=(r,f)=>{x.beginPath();x.arc(0,0,r,0,7);f?x.fill():x.stroke()},rep=(n,f)=>{for(let i=0;i<n;i++){x.save();x.rotate(i*2*Math.PI/n);x.beginPath();f();x.restore()}};
+  [()=>rep(4,()=>{x.ellipse(0,-3.6,1.6,2.6,0,0,7);x.fill()}),
+   ()=>{x.beginPath();for(const y of[-2.4,2.4]){x.moveTo(-5,y);x.quadraticCurveTo(-2.5,y-3.4,0,y);x.quadraticCurveTo(2.5,y+3.4,5,y)}x.stroke()},
+   ()=>{x.rotate(Math.PI/4);x.strokeRect(-3.4,-3.4,6.8,6.8);ring(1.3,1)},
+   ()=>{x.beginPath();x.moveTo(0,5);x.bezierCurveTo(-9,-1,-4,-7,0,-2.4);x.bezierCurveTo(4,-7,9,-1,0,5);x.fill()},
+   ()=>{ring(4.6);ring(1.7,1)},
+   ()=>rep(6,()=>{x.moveTo(0,-1.4);x.lineTo(0,-5.2);x.stroke()}),
+   ()=>rep(5,()=>{x.arc(0,-3.4,1.9,0,7);x.fill()}),
+   ()=>rep(3,()=>{x.ellipse(0,-3.4,1.5,3.2,0,0,7);x.fill()})][k]();return cv}
+function tile(x,v,px,py,s,t){const k=(v&15)-1;x.drawImage(sprites[k],px,py,s,s);
+  if(v&16){const q=calm?.8:.65+.35*Math.sin(t/260);const m=s/2;x.fillStyle='#3a0f06';x.beginPath();x.arc(px+m*.95,py+m*.95,s*.34,0,7);x.fill();x.fillStyle=`rgba(255,110,30,${q})`;x.beginPath();x.arc(px+m*.95,py+m*.95,s*.28,0,7);x.fill();x.fillStyle='#ffe9a8';x.beginPath();x.arc(px+m*.95,py+m*.95,s*.12,0,7);x.fill()}}
+function sparks(set){if(calm)return;set.forEach(i=>{for(let j=0;j<2;j++)parts.push({x:i%W+Math.random(),y:(i/W|0)+Math.random(),u:(Math.random()-.5)*4,v:-2-Math.random()*5,l:.5+Math.random()*.5})})}
+const bx=$('board').getContext('2d');
+function render(t){const x=bx,s=c*dpr;x.clearRect(0,0,W*s,H*s);
+  const gl=x.createLinearGradient(0,0,0,H*s);gl.addColorStop(0,'#1c1210');gl.addColorStop(.55,'#2a1510');gl.addColorStop(1,`rgb(${70+g.heat*14},${26+g.heat*5},14)`);x.fillStyle=gl;x.fillRect(0,0,W*s,H*s);
+  x.fillStyle='#ffffff0b';for(let i=0;i<W;i+=2)x.fillRect(i*s,0,s,H*s);
+  g.grid.forEach((r,y)=>r.forEach((v,i)=>{if(!v)return;const b=burn?.set.has(y*W+i);if(b){const q=Math.min(1,burn.t/340);x.globalAlpha=1-q*q;tile(x,v,i*s,y*s,s,t);x.globalAlpha=(1-q)*.9;x.fillStyle=q<.4?'#ffe9a8':'#ff7a2a';x.fillRect(i*s,y*s,s,s);x.globalAlpha=1}else tile(x,v,i*s,y*s,s,t)}));
+  const p=g.p;if(p){let d=0;while(fits(p,0,d+1))d++;
+    if(d){x.strokeStyle=S[p.k].col[2];x.globalAlpha=.65;x.lineWidth=Math.max(1.5,s*.06);p.c.forEach(([a,b])=>{x.beginPath();x.roundRect((a+p.x+.14)*s,(b+p.y+d+.14)*s,s*.72,s*.72,s*.12);x.stroke()});x.globalAlpha=1}
+    p.c.forEach(([a,b],i)=>tile(x,p.k+1+(i===p.e?16:0),(a+p.x)*s,(b+p.y)*s,s,t))}
+  parts.forEach(q=>{x.globalAlpha=Math.max(0,q.l);x.fillStyle=q.l>.45?'#ffe08a':'#ff7a2a';x.fillRect(q.x*s,q.y*s,s*.13,s*.13)});x.globalAlpha=1}
+function drawNext(){const cv=$('next'),w=cv.clientWidth;if(!w||!g)return;cv.width=w*dpr;cv.height=cv.width*3.6/8;const x=cv.getContext('2d'),u=cv.width/8;
+  g.next.slice(0,2).forEach((p,i)=>{const s=u*(i?.8:1.12),X=p.c.map(a=>a[0]),Y=p.c.map(a=>a[1]),w=Math.max(...X)-Math.min(...X)+1,b=Math.max(...Y)+1,mx=(i?6.4:2.1)*u-w*s/2;x.globalAlpha=i?.75:1;p.c.forEach(([a,d],j)=>tile(x,p.k+1+(j===p.e?16:0),mx+(a-Math.min(...X))*s,cv.height-(b-d)*s,s,0))})}
+function size(){const a=$('stove'),m=document.querySelector('main'),narrow=innerWidth<640,cat=narrow?1.9:2.4;
+  c=Math.max(12,Math.floor(Math.min(a.clientHeight/(cat+19.85),(narrow?m.clientWidth-24:m.clientWidth*.52)/12)));
+  dpr=Math.min(3,devicePixelRatio||1);document.documentElement.style.setProperty('--c',c+'px');$('board').width=W*c*dpr;$('board').height=H*c*dpr;sprites=S.map((_,k)=>sprite(k,Math.round(c*dpr)));drawNext()}
+
+const act={left:()=>move(-1),right:()=>move(1),down:()=>{if(fits(g.p,0,1)){g.p.y++;g.fall=0;g.score++;$('sc').textContent=fmt(g.score)}},rot:()=>rot(1),back:()=>rot(-1),drop,swap,blast};
+const REP={left:1,right:1,down:1};
+function press(a){wake();if(g.phase!=='play'||!g.p)return REP[a]&&(held[a]=0);act[a]();if(REP[a]){if(a==='left')delete held.right;if(a==='right')delete held.left;held[a]=a==='down'?-40:-170}}
+const KEY={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'rot',x:'rot',y:'back',z:'back',' ':'drop',c:'swap',e:'blast'};
+const key=e=>KEY[e.key.length===1?e.key.toLowerCase():e.key];
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==='p'||k==='escape'){if(!e.repeat)g.phase==='pause'?go():pause();return}
+  if(k==='m'){setMute(!mute);return}
+  const a=key(e);if(g.phase==='play'||g.phase==='burn'){if(a){e.preventDefault();if(!e.repeat)press(a)}}
+  else if((k==='enter'||k===' ')&&e.target.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();wake();go()}});
+addEventListener('keyup',e=>{const a=key(e);if(a)delete held[a]});
+document.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();b.setPointerCapture?.(e.pointerId);press(a)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>delete held[a]);b.addEventListener('click',e=>{if(!e.detail)press(a),delete held[a]});b.addEventListener('contextmenu',e=>e.preventDefault())});
+// Auf dem Feld: tippen dreht, ziehen schiebt, schneller Wisch nach unten lässt fallen
+let sw=null;
+$('board').addEventListener('pointerdown',e=>{wake();$('board').setPointerCapture(e.pointerId);sw={x:e.clientX,y:e.clientY,sy:e.clientY,t:e.timeStamp,m:false,p:g.p}});
+$('board').addEventListener('pointermove',e=>{if(!sw||g.phase!=='play'||g.p!==sw.p||!g.p)return;let d;while(Math.abs(d=e.clientX-sw.x)>=c){move(Math.sign(d));sw.x+=Math.sign(d)*c;sw.m=true}while(e.clientY-sw.y>=c){if(e.timeStamp-sw.t>220)act.down();sw.y+=c;sw.m=true}});
+$('board').addEventListener('pointerup',e=>{const s=sw;sw=null;if(!s||g.phase!=='play'||g.p!==s.p||!g.p)return;if(e.clientY-s.sy>c*2&&e.timeStamp-s.t<220)drop();else if(!s.m)rot(1)});
+$('board').addEventListener('pointercancel',()=>sw=null);
+$('go').addEventListener('click',()=>{wake();go()});$('again').addEventListener('click',()=>{wake();g.phase='over';go()});
+$('pause').addEventListener('click',()=>g.phase==='pause'?go():pause());$('mute').addEventListener('click',()=>{setMute(!mute);wake()});
+addEventListener('blur',()=>{held={};pause()});document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+
+function tick(dt){
+  if(g.phase==='burn'){burn.t+=dt;if(burn.t>=340)burned()}
+  else if(g.phase==='play'&&g.p){
+    for(const a of Object.keys(held)){held[a]+=dt;while(held[a]>=0&&g.p&&g.phase==='play'){held[a]-=45;act[a]()}}
+    if(fits(g.p,0,1)){g.lock=0;g.fall+=dt;while(g.fall>=speed()&&fits(g.p,0,1)){g.fall-=speed();g.p.y++}}
+    else{g.fall=0;g.lock+=dt;if(g.lock>=480)fix()}}
+  parts=parts.filter(q=>(q.l-=dt/900)>0);parts.forEach(q=>{q.x+=q.u*dt/1000;q.y+=q.v*dt/1000;q.v+=9*dt/1000});
+  catT=Math.max(0,catT-dt);const top=g.grid.findIndex(r=>r.some(Boolean)),al=g.phase!=='start'&&top>=0&&top<5;$('cat').setAttribute('class',al?'alarm':catT?'awake':'')}
+let last=0;function loop(t){const dt=Math.min(60,t-last);last=t;if(g.phase!=='pause')tick(dt);render(t);requestAnimationFrame(loop)}
+function keep(){window.claude?.hot?.snapshot?.(()=>({g}))}
+function start(d={}){
+  $('vents').innerHTML='<i><svg viewBox="0 0 20 24"><path d="M10 0q9 9 8 16-1 8-8 8t-8-8q0-5 4-8 0 4 2 4 3-4 2-12z" fill="#ff7a2a"/><path d="M10 11q5 5 4 9-1 4-4 4t-4-4q0-4 4-9z" fill="#ffe08a"/></svg></i>'.repeat(FULL);
+  $('snow').innerHTML=Array.from({length:34},(_,i)=>`<circle cx="${(i*i*37+i*11)%200}" cy="${(i*53)%190}" r="${1+i%3*.7}"/>`).join('');
+  setMute(mute);size();
+  if(d.g?.grid?.length===H&&['play','burn','pause'].includes(d.g.phase)){g=d.g;g.phase='play';size();if(!g.p&&!resolve(1))spawn();if(g.phase!=='over')pause()}
+  else{fresh();g.p=null;g.phase='start';g.heat=2;
+    // Schaubild hinter dem Startknopf
+    ['......4..','6.....444','6..3.3.4.','666333211','55.223.21','5554421.1','11144.222'].forEach((r,i)=>[...r].forEach((v,x)=>g.grid[H-7+i][x]=v==='.'?0:+v+(i===4&&x===4?16:0)))}
+  size();ui();const ro=new ResizeObserver(size);ro.observe($('stove'));document.fonts?.ready.then(size);requestAnimationFrame(t=>{last=t;loop(t)})}
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
+/*TEST*/
+}
+</script></body></html>
